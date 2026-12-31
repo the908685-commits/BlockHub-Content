@@ -1,0 +1,96 @@
+name: BlockHub Admin - Publish Content
+
+on:
+  workflow_dispatch:
+    inputs:
+      category:
+        description: Content category
+        type: choice
+        required: true
+        options: [Add-ons, Maps, Textures, Skins, Worlds, Shaders, Mashups]
+      subcategory:
+        description: Optional subcategory
+        type: string
+        required: false
+      title:
+        description: Content title
+        type: string
+        required: true
+      description:
+        description: Full details and description
+        type: string
+        required: true
+      version:
+        description: Content version
+        type: string
+        required: false
+      creator:
+        description: Creator name
+        type: string
+        required: false
+      thumbnail:
+        description: Repository path to thumbnail image
+        type: string
+        required: true
+      previews:
+        description: Comma-separated repository paths to preview images
+        type: string
+        required: false
+      download_file:
+        description: Repository path to downloadable content file
+        type: string
+        required: false
+      download_url:
+        description: Optional HTTPS download URL
+        type: string
+        required: false
+      status:
+        description: Publish now or save as draft
+        type: choice
+        required: true
+        default: published
+        options: [published, draft]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: blockhub-content-catalog
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+      - name: Validate assets and update catalog
+        env:
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          CATEGORY: ${{ inputs.category }}
+          SUBCATEGORY: ${{ inputs.subcategory }}
+          TITLE: ${{ inputs.title }}
+          DESCRIPTION: ${{ inputs.description }}
+          VERSION: ${{ inputs.version }}
+          CREATOR: ${{ inputs.creator }}
+          THUMBNAIL: ${{ inputs.thumbnail }}
+          PREVIEWS: ${{ inputs.previews }}
+          DOWNLOAD_FILE: ${{ inputs.download_file }}
+          DOWNLOAD_URL: ${{ inputs.download_url }}
+          STATUS: ${{ inputs.status }}
+        run: python scripts/publish_content.py
+      - name: Commit updated catalog
+        env:
+          CONTENT_TITLE: ${{ inputs.title }}
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add content/catalog.json
+          git commit -m "Publish BlockHub content: $CONTENT_TITLE"
+          git push
