@@ -28,7 +28,7 @@ main{max-width:760px;margin:auto;padding:20px 15px 50px}.top{display:flex;align-
 <h2>3. Select Files</h2>
 <div class="field"><label>Thumbnail image * (PNG/JPG/WebP)</label><div class="pick"><input id="thumbnail" type="file" accept="image/png,image/jpeg,image/webp"></div></div>
 <div class="field"><label>Preview images (optional, multiple)</label><div class="pick"><input id="previews" type="file" accept="image/png,image/jpeg,image/webp" multiple></div></div>
-<div class="field"><label>Minecraft content file * (.mcaddon / .mcpack / .mcworld / .zip)</label><div class="pick"><input id="download" type="file" accept=".mcaddon,.mcpack,.mcworld,.zip,application/zip"></div><div class="hint">প্রতি ফাইল সর্বোচ্চ 90 MB।</div></div>
+<div class="field"><label>Minecraft content file * (.mcaddon / .mcpack / .mcworld / .zip)</label><div class="pick"><input id="download" type="file" accept=".mcaddon,.mcpack,.mcworld,.zip,application/zip"></div><div class="hint">প্রতি ফাইল সর্বোচ্চ 45 MB।</div></div>
 </section>
 <section class="panel">
 <h2>4. Publish</h2>
@@ -47,7 +47,7 @@ async function api(path,options={}){const r=await fetch("https://api.github.com/
 $("connect").onclick=async()=>{token=$("token").value.trim();if(!token){msg("connection","Token paste করো।","error");return}try{await api("content/catalog.json");connected=true;msg("connection","Connected! Catalog loaded successfully.","ok")}catch(e){connected=false;msg("connection","Connection failed: "+e.message+"\nToken permission এবং repository ঠিক আছে কি না দেখো।","error")}};
 function safeName(name){return name.normalize("NFKD").replace(/[^a-zA-Z0-9._-]+/g,"-").replace(/^-+|-+$/g,"").slice(-100)||"upload.bin"}
 function readBase64(file){return new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(String(r.result).split(",")[1]);r.onerror=()=>reject(Error("Could not read "+file.name));r.readAsDataURL(file)})}
-async function uploadFile(file,folder){if(file.size>90*1024*1024)throw Error(file.name+" 90 MB-এর বেশি।");const path=folder+"/"+Date.now()+"-"+safeName(file.name);const content=await readBase64(file);await api(path,{method:"PUT",body:JSON.stringify({message:"Upload BlockHub asset: "+file.name,content,branch:BRANCH})});return path}
+async function uploadFile(file,folder){if(file.size>45*1024*1024)throw Error(file.name+" 45 MB-এর বেশি।");const path=folder+"/"+Date.now()+"-"+safeName(file.name);const content=await readBase64(file);await api(path,{method:"PUT",body:JSON.stringify({message:"Upload BlockHub asset: "+file.name,content,branch:BRANCH})});return path}
 function raw(path){return "https://raw.githubusercontent.com/"+OWNER+"/"+REPO+"/"+BRANCH+"/"+path.split("/").map(encodeURIComponent).join("/")}
 $("publish").onclick=async()=>{const out="progress";try{
 if(!connected||!token)throw Error("আগে GitHub Connect করো।");
