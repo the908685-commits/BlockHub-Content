@@ -5,7 +5,7 @@ from urllib.parse import urlparse
 
 ROOT = Path('.').resolve()
 CATALOG = ROOT / 'content' / 'catalog.json'
-ALLOWED = {'Add-ons', 'Maps', 'Textures', 'Skins', 'Worlds', 'Shaders', 'Mashups'}
+ALLOWED = {'Add-ons', 'Skins', 'Texture Packs', 'Worlds', 'Sound Packs', 'Mashups', 'World Templates'}
 
 def value(name):
     return os.environ.get(name, '').strip()
@@ -44,9 +44,11 @@ base = 'https://raw.githubusercontent.com/' + os.environ['GITHUB_REPOSITORY'] + 
 item = {
     'id': item_id, 'title': title, 'category': category,
     'subcategory': value('SUBCATEGORY'), 'description': description,
-    'version': value('VERSION'), 'creator': value('CREATOR'),
+    'version': value('VERSION'), 'minecraftVersion': value('MINECRAFT_VERSION'), 'creator': value('CREATOR'),
+    'changelog': value('CHANGELOG'), 'installGuide': value('INSTALL_GUIDE'),
     'thumbnailUrl': base + thumbnail, 'previewUrls': [base + p for p in previews],
     'downloadUrl': base + download_file if download_file else download_url,
+    'fileSize': (f"{checked_asset(download_file).stat().st_size / (1024 * 1024):.2f} MB" if download_file else ''),
     'status': value('STATUS') or 'published',
     'publishedAt': datetime.now(timezone.utc).isoformat()
 }
