@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#111018"><title>BlockHub Admin</title>
+<style>
+:root{color-scheme:dark;--bg:#0d0c12;--panel:#17151f;--line:#302b3b;--muted:#aaa3b7;--accent:#9b7bff;--white:#f7f4ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--white);font:15px system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:760px;margin:auto;padding:20px 15px 50px}.top{display:flex;align-items:center;gap:12px;margin-bottom:20px}.logo{width:44px;height:44px;border-radius:14px;background:#241d38;display:grid;place-items:center;color:var(--accent);font-size:23px;font-weight:800}.top h1{font-size:22px;margin:0}.sub{color:var(--muted);font-size:12px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:17px;margin:13px 0}.panel h2{font-size:16px;margin:0 0 14px}.field{margin:13px 0}.field label{display:block;font-size:13px;color:#d9d3e5;margin-bottom:7px}input,textarea,select{width:100%;border:1px solid var(--line);background:#100e17;color:var(--white);padding:12px;border-radius:11px;font:inherit;outline:none}input:focus,textarea:focus,select:focus{border-color:var(--accent)}textarea{min-height:90px;resize:vertical}.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.pick{display:block;border:1px dashed #65558a;border-radius:13px;padding:15px;background:#13101d}.pick input{padding:8px;border:0;background:transparent}.hint{font-size:12px;color:var(--muted);margin-top:6px}.btn{width:100%;padding:14px;border:0;border-radius:12px;background:var(--accent);color:#100b1b;font-weight:800;font-size:15px;margin-top:10px}.btn.secondary{background:#282333;color:var(--white);border:1px solid var(--line)}.status{white-space:pre-wrap;font-size:13px;color:#d9d3e5;line-height:1.5;margin-top:12px}.status.error{color:#ff9eaa}.status.ok{color:#9be6b0}.small{font-size:12px;color:var(--muted);line-height:1.5}.hidden{display:none}.danger{color:#ffb4be}.count{font-variant-numeric:tabular-nums}@media(max-width:520px){.row{grid-template-columns:1fr}}
+</style></head>
+<body><main>
+<header class="top"><div class="logo">B</div><div><h1>BlockHub Admin</h1><div class="sub">CONTENT UPLOAD PANEL</div></div></header>
+<section class="panel">
+<h2>1. Connect GitHub</h2>
+<div class="field"><label>Fine-grained GitHub Token</label><input id="token" type="password" autocomplete="off" placeholder="Paste your GitHub token"></div>
+<p class="small">Token এই পেজে save হবে না। শুধু এই browser tab-এর memory-তে থাকবে। Fine-grained token-এ শুধু <b>BlockHub-Content</b> repository নির্বাচন করে <b>Contents: Read and write</b> permission দাও। Token কাউকে পাঠাবে না।</p>
+<button class="btn secondary" id="connect">Connect & Load Catalog</button><div id="connection" class="status"></div>
+</section>
+<section class="panel">
+<h2>2. Content Information</h2>
+<div class="field"><label>Content title *</label><input id="title" maxlength="100" placeholder="e.g. Super Train Add-on"></div>
+<div class="row"><div class="field"><label>Category *</label><select id="category"><option>Add-ons</option><option>Skins</option><option>Texture Packs</option><option>Worlds</option><option>Sound Packs</option><option>Mashups</option><option>World Templates</option></select></div><div class="field"><label>Subcategory</label><input id="subcategory" placeholder="e.g. Vehicles"></div></div>
+<div class="field"><label>Description *</label><textarea id="description" maxlength="5000" placeholder="Describe the content and its features"></textarea></div>
+<div class="row"><div class="field"><label>Version</label><input id="version" placeholder="1.0.0"></div><div class="field"><label>Creator</label><input id="creator" placeholder="Creator name"></div></div>
+<div class="field"><label>Status</label><select id="status"><option value="published">Published (show in app)</option><option value="draft">Draft (hide from app)</option></select></div>
+</section>
+<section class="panel">
+<h2>3. Select Files</h2>
+<div class="field"><label>Thumbnail image * (PNG/JPG/WebP)</label><div class="pick"><input id="thumbnail" type="file" accept="image/png,image/jpeg,image/webp"></div></div>
+<div class="field"><label>Preview images (optional, multiple)</label><div class="pick"><input id="previews" type="file" accept="image/png,image/jpeg,image/webp" multiple></div></div>
+<div class="field"><label>Minecraft content file * (.mcaddon / .mcpack / .mcworld / .zip)</label><div class="pick"><input id="download" type="file" accept=".mcaddon,.mcpack,.mcworld,.zip,application/zip"></div><div class="hint">প্রতি ফাইল সর্বোচ্চ 90 MB।</div></div>
+</section>
+<section class="panel">
+<h2>4. Publish</h2>
+<p class="small">Publish করলে ফাইলগুলো BlockHub-Content repository-তে upload হবে এবং catalog.json আপডেট হবে। Draft হলে অ্যাপে দেখা যাবে না। শুধু নিজের বা বিতরণের অনুমতি আছে এমন কনটেন্ট upload করো।</p>
+<button class="btn" id="publish">Upload & Publish Content</button><div id="progress" class="status"></div>
+</section>
+<section class="panel"><h2>Repository</h2><p class="small">the908685-commits/BlockHub-Content</p><a href="https://github.com/the908685-commits/BlockHub-Content" target="_blank" rel="noopener" style="color:var(--accent)">Open Content Repository ↗</a></section>
+</main>
+<script>
+const OWNER="the908685-commits",REPO="BlockHub-Content",BRANCH="main";
+const $=id=>document.getElementById(id);
+let token="",connected=false;
+function msg(id,text,type=""){const el=$(id);el.textContent=text;el.className="status "+type}
+function headers(){return {"Authorization":"Bearer "+token,"Accept":"application/vnd.github+json","X-GitHub-Api-Version":"2022-11-28","Content-Type":"application/json"}}
+async function api(path,options={}){const r=await fetch("https://api.github.com/repos/"+OWNER+"/"+REPO+"/contents/"+path,{...options,headers:{...headers(),...(options.headers||{})}});const data=await r.json().catch(()=>({}));if(!r.ok)throw Error(data.message||("GitHub API error "+r.status));return data}
+$("connect").onclick=async()=>{token=$("token").value.trim();if(!token){msg("connection","Token paste করো।","error");return}try{await api("content/catalog.json");connected=true;msg("connection","Connected! Catalog loaded successfully.","ok")}catch(e){connected=false;msg("connection","Connection failed: "+e.message+"\nToken permission এবং repository ঠিক আছে কি না দেখো।","error")}};
+function safeName(name){return name.normalize("NFKD").replace(/[^a-zA-Z0-9._-]+/g,"-").replace(/^-+|-+$/g,"").slice(-100)||"upload.bin"}
+function readBase64(file){return new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(String(r.result).split(",")[1]);r.onerror=()=>reject(Error("Could not read "+file.name));r.readAsDataURL(file)})}
+async function uploadFile(file,folder){if(file.size>90*1024*1024)throw Error(file.name+" 90 MB-এর বেশি।");const path=folder+"/"+Date.now()+"-"+safeName(file.name);const content=await readBase64(file);await api(path,{method:"PUT",body:JSON.stringify({message:"Upload BlockHub asset: "+file.name,content,branch:BRANCH})});return path}
+function raw(path){return "https://raw.githubusercontent.com/"+OWNER+"/"+REPO+"/"+BRANCH+"/"+path.split("/").map(encodeURIComponent).join("/")}
+$("publish").onclick=async()=>{const out="progress";try{
+if(!connected||!token)throw Error("আগে GitHub Connect করো।");
+const title=$("title").value.trim(),description=$("description").value.trim(),thumb=$("thumbnail").files[0],download=$("download").files[0],previewFiles=[...$("previews").files];
+if(!title||!description||!thumb||!download)throw Error("Title, Description, Thumbnail এবং Minecraft file আবশ্যক।");
+if(!thumb.type.startsWith("image/"))throw Error("Thumbnail image file হতে হবে।");
+if(previewFiles.some(f=>!f.type.startsWith("image/")))throw Error("সব Preview image হতে হবে।");
+$("publish").disabled=true;$("publish").textContent="Uploading…";
+msg(out,"Uploading thumbnail…");
+const thumbPath=await uploadFile(thumb,"content/uploads/thumbnails");
+const previewPaths=[];
+for(let i=0;i<previewFiles.length;i++){msg(out,"Uploading preview "+(i+1)+" / "+previewFiles.length+"…");previewPaths.push(await uploadFile(previewFiles[i],"content/uploads/previews"))}
+msg(out,"Uploading Minecraft file…");
+const filePath=await uploadFile(download,"content/uploads/files");
+msg(out,"Updating catalog…");
+const existing=await api("content/catalog.json");
+const catalog=JSON.parse(atob(existing.content.replace(/\n/g,"")));
+const slug=title.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"content";
+const id=slug+"-"+Date.now();
+const now=new Date().toISOString();
+catalog.schemaVersion=1;catalog.items=Array.isArray(catalog.items)?catalog.items:[];
+catalog.items.unshift({id,title,category:$("category").value,subcategory:$("subcategory").value.trim(),description,version:$("version").value.trim(),creator:$("creator").value.trim(),thumbnailUrl:raw(thumbPath),previewUrls:previewPaths.map(raw),downloadUrl:raw(filePath),status:$("status").value,publishedAt:now});
+catalog.updatedAt=now;
+const utf8= new TextEncoder().encode(JSON.stringify(catalog,null,2)+"\n");
+let binary="";for(let i=0;i<utf8.length;i+=0x8000)binary+=String.fromCharCode(...utf8.subarray(i,i+0x8000));
+const encoded=btoa(binary);
+await api("content/catalog.json",{method:"PUT",body:JSON.stringify({message:"Publish BlockHub content: "+title,content:encoded,sha:existing.sha,branch:BRANCH})});
+msg(out,"Success! Content uploaded.\nID: "+id+"\nStatus: "+$("status").value+"\nBlockHub catalog update complete.","ok");
+$("title").value="";$("description").value="";$("thumbnail").value="";$("previews").value="";$("download").value="";
+}catch(e){msg("progress","Upload failed: "+e.message+"\nIf files uploaded before the error, they may remain in the repository but will not appear in the app until catalog is updated.","error")}
+finally{$("publish").disabled=false;$("publish").textContent="Upload & Publish Content"}
+};
+</script></body></html>
