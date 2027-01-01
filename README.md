@@ -2,7 +2,7 @@
 
 Official public content repository for the BlockHub Minecraft Bedrock app.
 
-Stores catalog metadata, thumbnails, preview images and downloadable content for Add-ons, Maps, Textures, Skins, Worlds, Shaders and Mashups.
+Stores catalog metadata, thumbnails, preview images and downloadable content for Add-ons, Skins, Texture Packs, Worlds, Sound Packs, Mashups and World Templates.
 
 ## Structure
 - `content/catalog.json` — app-readable catalog
@@ -30,8 +30,8 @@ A mobile-friendly admin page is available at `admin/index.html`.
 ### Uploading content
 1. Create a fine-grained GitHub token for this repository only.
 2. Grant **Contents: Read and write** permission.
-3. Open the Admin page, paste the token, and press **Connect & Load Catalog**.
-4. Fill in the details, select a thumbnail, optional previews, and a Minecraft pack file, then press **Upload & Publish Content**.
+3. Open the Admin page, paste the token, and press **Connect & Load Content**.
+4. Fill in the details, select a thumbnail, optional previews, and a Minecraft pack file, then press **Upload & Publish**.
 5. The token is kept only in the current browser tab and is not saved by the page. Revoke it in GitHub settings when no longer needed.
 
-The panel uploads files into `content/uploads/` and updates `content/catalog.json`. GitHub's Contents API has file-size limits; the panel currently limits each file to 90 MB.
+The panel uploads files into `content/uploads/` and updates `content/catalog.json`. It supports all seven app categories, subcategories, Minecraft compatibility version, changelog, install guide, drafts, editing and catalog deletion. Deleting an entry removes it from the app catalog; uploaded asset files remain in the repository. GitHub's Contents API has file-size limits; the panel currently limits each file to 45 MB.
