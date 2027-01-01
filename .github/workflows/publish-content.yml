@@ -7,7 +7,7 @@ on:
         description: Content category
         type: choice
         required: true
-        options: [Add-ons, Maps, Textures, Skins, Worlds, Shaders, Mashups]
+        options: [Add-ons, Skins, Texture Packs, Worlds, Sound Packs, Mashups, World Templates]
       subcategory:
         description: Optional subcategory
         type: string
@@ -26,6 +26,18 @@ on:
         required: false
       creator:
         description: Creator name
+        type: string
+        required: false
+      minecraft_version:
+        description: Compatible Minecraft version
+        type: string
+        required: false
+      changelog:
+        description: What changed in this release
+        type: string
+        required: false
+      install_guide:
+        description: Optional installation guide
         type: string
         required: false
       thumbnail:
@@ -79,6 +91,9 @@ jobs:
           DESCRIPTION: ${{ inputs.description }}
           VERSION: ${{ inputs.version }}
           CREATOR: ${{ inputs.creator }}
+          MINECRAFT_VERSION: ${{ inputs.minecraft_version }}
+          CHANGELOG: ${{ inputs.changelog }}
+          INSTALL_GUIDE: ${{ inputs.install_guide }}
           THUMBNAIL: ${{ inputs.thumbnail }}
           PREVIEWS: ${{ inputs.previews }}
           DOWNLOAD_FILE: ${{ inputs.download_file }}
